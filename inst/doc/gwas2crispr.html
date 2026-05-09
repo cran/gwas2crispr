@@ -12,7 +12,7 @@
 
 
 
-<title>gwas2crispr: From GWAS to CRISPR-ready files (hg38)</title>
+<title>gwas2crispr: From GWAS to CRISPR-ready Files</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -48,8 +48,9 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -60,7 +61,7 @@ div.sourceCode { overflow: auto; }
 }
 @media print {
 pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
 { counter-reset: source-line 0; }
@@ -337,127 +338,133 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 <h1 class="title toc-ignore">gwas2crispr: From GWAS to CRISPR-ready
-files (hg38)</h1>
+Files</h1>
 
 
 
 <div id="overview" class="section level2">
 <h2>Overview</h2>
-<p><code>gwas2crispr</code> retrieves significant genome-wide
-association study (GWAS) SNPs for an Experimental Factor Ontology (EFO)
-trait, aggregates variant/gene/study metadata, and
-<strong>optionally</strong> exports CSV, BED, and FASTA files for
-downstream functional genomics and CRISPR guide design. The package
-targets <strong>GRCh38/hg38</strong>.</p>
-<p><strong>Key design for CRAN compliance:</strong> functions do
-<strong>not</strong> write by default. File writing happens <strong>only
-if</strong> you set <code>out_prefix</code>. In
-examples/tests/vignettes, write to <code>tempdir()</code>.</p>
-<blockquote>
-<p>Runtime prerequisites: the GWAS Catalog client
-<strong>gwasrapidd</strong> is required for data retrieval;
-<strong>Biostrings</strong> +
-<strong>BSgenome.Hsapiens.UCSC.hg38</strong> are required only if you
-want FASTA output.</p>
-</blockquote>
-<div id="core-functions" class="section level3">
-<h3>Core functions</h3>
+<p><code>gwas2crispr</code> prepares genome-wide association study
+(GWAS) results for downstream clustered regularly interspaced short
+palindromic repeats (CRISPR) workflows.</p>
+<p>The package retrieves significant single-nucleotide polymorphisms
+(SNPs) for an Experimental Factor Ontology (EFO) trait from the EMBL-EBI
+GWAS Catalog REST API v2 and returns CRISPR-ready outputs for the
+GRCh38/hg38 human genome build.</p>
+<p>The main outputs are:</p>
 <ul>
-<li><code>fetch_gwas(efo_id, p_cut)</code> — fetch significant
-associations via <code>gwasrapidd</code> with a REST fallback.</li>
-<li><code>run_gwas2crispr(efo_id, p_cut, flank_bp, out_prefix = NULL, verbose = FALSE)</code>
-— end-to-end pipeline that returns objects; writes CSV/BED/FASTA
-<strong>only</strong> if <code>out_prefix</code> is provided.</li>
+<li>comma-separated values (CSV) tables,</li>
+<li>Browser Extensible Data (BED) files,</li>
+<li>optional FASTA sequence files.</li>
 </ul>
-<blockquote>
-<p>This vignette does not run network calls or write files (global
-<code>eval = FALSE</code>) to keep CRAN checks deterministic.</p>
-</blockquote>
-</div>
 </div>
 <div id="installation" class="section level2">
 <h2>Installation</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;BiocManager&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="fu">install.packages</span>(<span class="st">&quot;BiocManager&quot;</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">&quot;Biostrings&quot;</span>, <span class="st">&quot;BSgenome.Hsapiens.UCSC.hg38&quot;</span>))</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;gwasrapidd&quot;</span>)  <span class="co"># required for GWAS retrieval</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;devtools&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="fu">install.packages</span>(<span class="st">&quot;devtools&quot;</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;leopard0ly/gwas2crispr&quot;</span>)</span></code></pre></div>
+<p>Install from CRAN:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;gwas2crispr&quot;</span>)</span></code></pre></div>
+<p>Optional packages for FASTA output:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;BiocManager&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="fu">install.packages</span>(<span class="st">&quot;BiocManager&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="st">&quot;Biostrings&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="st">&quot;GenomeInfoDb&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="st">&quot;BSgenome.Hsapiens.UCSC.hg38&quot;</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>))</span></code></pre></div>
+<p>Development version:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;devtools&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">install.packages</span>(<span class="st">&quot;devtools&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;leopard0ly/gwas2crispr&quot;</span>)</span></code></pre></div>
 </div>
-<div id="quick-examples-primary-cran-safe" class="section level2">
-<h2>Quick examples (primary + CRAN-safe)</h2>
-<div id="a-primary-workflow-write-outputs-to-the-current-working-directory" class="section level3">
-<h3>A) Primary workflow — write outputs to the current working
-directory</h3>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(gwas2crispr)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># Lung disease (EFO_0000707), GRCh38/hg38</span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">run_gwas2crispr</span>(</span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">efo_id     =</span> <span class="st">&quot;EFO_0000707&quot;</span>,</span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">p_cut      =</span> <span class="fl">1e-6</span>,</span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">flank_bp   =</span> <span class="dv">300</span>,</span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">out_prefix =</span> <span class="st">&quot;lung&quot;</span>   <span class="co"># produces: lung_snps_full.csv / lung_snps_hg38.bed / lung_snps_flank300.fa</span></span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>)</span></code></pre></div>
+<div id="fetch-gwas-associations" class="section level2">
+<h2>Fetch GWAS associations</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">library</span>(gwas2crispr)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>gwas_data <span class="ot">&lt;-</span> <span class="fu">fetch_gwas</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">efo_id  =</span> <span class="st">&quot;EFO_0000707&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">p_cut   =</span> <span class="fl">1e-6</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">verbose =</span> <span class="cn">FALSE</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="fu">names</span>(gwas_data)</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="fu">head</span>(gwas_data<span class="sc">$</span>associations)</span></code></pre></div>
 </div>
-<div id="b-cran-safe-write-into-a-temporary-directory" class="section level3">
-<h3>B) CRAN-safe — write into a temporary directory</h3>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">library</span>(gwas2crispr)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>tmp <span class="ot">&lt;-</span> <span class="fu">tempdir</span>()  <span class="co"># CRAN-safe target</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">run_gwas2crispr</span>(</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">efo_id     =</span> <span class="st">&quot;EFO_0000707&quot;</span>,</span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">p_cut      =</span> <span class="fl">1e-6</span>,</span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">flank_bp   =</span> <span class="dv">300</span>,</span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">out_prefix =</span> <span class="fu">file.path</span>(tmp, <span class="st">&quot;lung&quot;</span>),  <span class="co"># writes here, not to user&#39;s home</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">verbose    =</span> <span class="cn">FALSE</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>)</span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co"># Files written (list components or vector of paths, depending on return structure):</span></span>
-<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>res<span class="sc">$</span>csv</span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>res<span class="sc">$</span>bed</span>
-<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>res<span class="sc">$</span>fasta  <span class="co"># present only if BSgenome/Biostrings are installed</span></span></code></pre></div>
+<div id="run-without-writing-files" class="section level2">
+<h2>Run without writing files</h2>
+<p>By default, no files are written.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">run_gwas2crispr</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">efo_id     =</span> <span class="st">&quot;EFO_0000707&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">p_cut      =</span> <span class="fl">1e-6</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">flank_bp   =</span> <span class="dv">300</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">out_prefix =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">verbose    =</span> <span class="cn">FALSE</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>res<span class="sc">$</span>summary</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">head</span>(res<span class="sc">$</span>snps_full)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="fu">head</span>(res<span class="sc">$</span>bed)</span></code></pre></div>
 </div>
+<div id="write-files-safely" class="section level2">
+<h2>Write files safely</h2>
+<p>To write output files, provide <code>out_prefix</code>. In examples,
+use <code>tempdir()</code>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>out_prefix <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;lung&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">run_gwas2crispr</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">efo_id     =</span> <span class="st">&quot;EFO_0000707&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">p_cut      =</span> <span class="fl">1e-6</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">flank_bp   =</span> <span class="dv">300</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">out_prefix =</span> out_prefix,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">verbose    =</span> <span class="cn">FALSE</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>res<span class="sc">$</span>written</span></code></pre></div>
+<p>Expected output paths:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">paste0</span>(out_prefix, <span class="st">&quot;_snps_full.csv&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">paste0</span>(out_prefix, <span class="st">&quot;_snps_hg38.bed&quot;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">paste0</span>(out_prefix, <span class="st">&quot;_snps_flank300.fa&quot;</span>)</span></code></pre></div>
+<p>The FASTA file is created only when the optional genome packages are
+available.</p>
 </div>
-<div id="cli-usage-optional" class="section level2">
-<h2>CLI usage (optional)</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">Rscript</span> <span class="at">-e</span> <span class="dt">\&quot;</span>cat<span class="er">(</span><span class="ex">system.file</span><span class="er">(</span><span class="st">&#39;scripts&#39;</span><span class="ex">,</span><span class="st">&#39;gwas2crispr.R&#39;</span><span class="ex">,</span> package=<span class="st">&#39;gwas2crispr&#39;</span><span class="kw">))</span><span class="ex">\&quot;</span><span class="va">)</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">-e</span> EFO_0000707 <span class="at">-p</span> 1e-6 <span class="at">-f</span> 300 <span class="at">-o</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">Rscript</span> <span class="at">-e</span> <span class="dt">\&quot;</span>cat<span class="er">(</span><span class="fu">tempdir()</span><span class="kw">)</span><span class="ex">\&quot;</span><span class="va">)</span><span class="st">/lung&quot;</span></span></code></pre></div>
-<blockquote>
-<p>The <code>-o</code> path in CLI should point to a temporary or
-user-chosen directory. Avoid writing to the package root when
-reproducing examples under CRAN-like conditions.</p>
-</blockquote>
+<div id="output-structure" class="section level2">
+<h2>Output structure</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">names</span>(res)</span></code></pre></div>
+<p>Common outputs:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>res<span class="sc">$</span>summary</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>res<span class="sc">$</span>snps_full</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>res<span class="sc">$</span>bed</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>res<span class="sc">$</span>fasta</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>res<span class="sc">$</span>written</span></code></pre></div>
 </div>
-<div id="session-info" class="section level2">
-<h2>Session info</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; R version 4.4.3 (2025-02-28 ucrt)</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; Platform: x86_64-w64-mingw32/x64</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; Running under: Windows 11 x64 (build 22621)</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; [1] LC_COLLATE=C                  LC_CTYPE=Arabic_Libya.utf8   </span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; [3] LC_MONETARY=Arabic_Libya.utf8 LC_NUMERIC=C                 </span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; [5] LC_TIME=Arabic_Libya.utf8    </span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; time zone: Africa/Tripoli</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt;  [1] digest_0.6.37     R6_2.6.1          fastmap_1.2.0     xfun_0.52        </span></span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt;  [5] cachem_1.1.0      knitr_1.50        htmltools_0.5.8.1 rmarkdown_2.29   </span></span>
-<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt;  [9] lifecycle_1.0.4   cli_3.6.5         sass_0.4.10       jquerylib_0.1.4  </span></span>
-<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; [13] compiler_4.4.3    rstudioapi_0.17.1 tools_4.4.3       evaluate_1.0.4   </span></span>
-<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; [17] bslib_0.9.0       yaml_2.3.10       rlang_1.1.6       jsonlite_2.0.0</span></span></code></pre></div>
+<div id="session-information" class="section level2">
+<h2>Session information</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; R version 4.4.3 (2025-02-28 ucrt)</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; Platform: x86_64-w64-mingw32/x64</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; Running under: Windows 11 x64 (build 22621)</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; [1] LC_COLLATE=C                  LC_CTYPE=Arabic_Libya.utf8   </span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; [3] LC_MONETARY=Arabic_Libya.utf8 LC_NUMERIC=C                 </span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; [5] LC_TIME=Arabic_Libya.utf8    </span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; time zone: Africa/Tripoli</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="co">#&gt;  [1] digest_0.6.39     R6_2.6.1          fastmap_1.2.0     xfun_0.56        </span></span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="co">#&gt;  [5] cachem_1.1.0      knitr_1.51        htmltools_0.5.9   rmarkdown_2.30   </span></span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="co">#&gt;  [9] lifecycle_1.0.5   cli_3.6.5         sass_0.4.10       jquerylib_0.1.4  </span></span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="co">#&gt; [13] compiler_4.4.3    rstudioapi_0.18.0 tools_4.4.3       evaluate_1.0.5   </span></span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a><span class="co">#&gt; [17] bslib_0.10.0      yaml_2.3.10       otel_0.2.0        jsonlite_2.0.0   </span></span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a><span class="co">#&gt; [21] rlang_1.1.6</span></span></code></pre></div>
 </div>
 
 

@@ -1,48 +1,83 @@
 ## ----include=FALSE------------------------------------------------------------
-# Keep vignette fast and CRAN-safe: disable evaluation by default
 knitr::opts_chunk$set(
-  collapse = TRUE, comment = "#>",
-  eval = FALSE, message = FALSE, warning = FALSE
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE,
+  message = FALSE,
+  warning = FALSE
 )
+
+## -----------------------------------------------------------------------------
+# install.packages("gwas2crispr")
 
 ## -----------------------------------------------------------------------------
 # if (!requireNamespace("BiocManager", quietly = TRUE))
 #   install.packages("BiocManager")
-# BiocManager::install(c("Biostrings", "BSgenome.Hsapiens.UCSC.hg38"))
 # 
-# install.packages("gwasrapidd")  # required for GWAS retrieval
-# 
+# BiocManager::install(c(
+#   "Biostrings",
+#   "GenomeInfoDb",
+#   "BSgenome.Hsapiens.UCSC.hg38"
+# ))
+
+## -----------------------------------------------------------------------------
 # if (!requireNamespace("devtools", quietly = TRUE))
 #   install.packages("devtools")
+# 
 # devtools::install_github("leopard0ly/gwas2crispr")
 
 ## -----------------------------------------------------------------------------
 # library(gwas2crispr)
 # 
-# # Lung disease (EFO_0000707), GRCh38/hg38
-# run_gwas2crispr(
-#   efo_id     = "EFO_0000707",
-#   p_cut      = 1e-6,
-#   flank_bp   = 300,
-#   out_prefix = "lung"   # produces: lung_snps_full.csv / lung_snps_hg38.bed / lung_snps_flank300.fa
+# gwas_data <- fetch_gwas(
+#   efo_id  = "EFO_0000707",
+#   p_cut   = 1e-6,
+#   verbose = FALSE
 # )
+# 
+# names(gwas_data)
+# head(gwas_data$associations)
 
 ## -----------------------------------------------------------------------------
-# library(gwas2crispr)
-# 
-# tmp <- tempdir()  # CRAN-safe target
 # res <- run_gwas2crispr(
 #   efo_id     = "EFO_0000707",
 #   p_cut      = 1e-6,
 #   flank_bp   = 300,
-#   out_prefix = file.path(tmp, "lung"),  # writes here, not to user's home
+#   out_prefix = NULL,
 #   verbose    = FALSE
 # )
 # 
-# # Files written (list components or vector of paths, depending on return structure):
-# res$csv
+# res$summary
+# head(res$snps_full)
+# head(res$bed)
+
+## -----------------------------------------------------------------------------
+# out_prefix <- file.path(tempdir(), "lung")
+# 
+# res <- run_gwas2crispr(
+#   efo_id     = "EFO_0000707",
+#   p_cut      = 1e-6,
+#   flank_bp   = 300,
+#   out_prefix = out_prefix,
+#   verbose    = FALSE
+# )
+# 
+# res$written
+
+## -----------------------------------------------------------------------------
+# paste0(out_prefix, "_snps_full.csv")
+# paste0(out_prefix, "_snps_hg38.bed")
+# paste0(out_prefix, "_snps_flank300.fa")
+
+## -----------------------------------------------------------------------------
+# names(res)
+
+## -----------------------------------------------------------------------------
+# res$summary
+# res$snps_full
 # res$bed
-# res$fasta  # present only if BSgenome/Biostrings are installed
+# res$fasta
+# res$written
 
 ## ----eval=TRUE----------------------------------------------------------------
 sessionInfo()
