@@ -38,6 +38,10 @@ knitr::opts_chunk$set(
 # names(gwas_data)
 # head(gwas_data$associations)
 
+## ----eval=FALSE---------------------------------------------------------------
+# fetch_gwas(efo_id = "MONDO_0007254", p_cut = 5e-8, verbose = FALSE)
+# fetch_gwas(efo_id = "NCIT_C4872", p_cut = 5e-8, verbose = FALSE)
+
 ## -----------------------------------------------------------------------------
 # res <- run_gwas2crispr(
 #   efo_id     = "EFO_0000707",
